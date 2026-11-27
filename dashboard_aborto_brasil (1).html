@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panorama sobre Aborto no Brasil — Dashboard Relacional</title>
+  <style>
+    :root {
+      --bg-page: #fdf8f9;
+      --bg-surface: #ffffff;
+      --bg-soft: #f9eef1;
+      --bg-pill: #f4e1e6;
+      --border-subtle: #edd5dc;
+      --border-strong: #d8a7b6;
+      --primary: #9e3b5c;
+      --primary-dark: #752440;
+      --primary-light: #c96887;
+      --secondary: #b86b77;
+      --accent-plum: #6d3b66;
+      --accent-rose: #d9829b;
+      --accent-peach: #e59889;
+      --accent-mauve: #9d7592;
+      --text-main: #3a1f2b;
+      --text-muted: #765463;
+      --text-light: #9c7c8a;
+      --shadow-sm: 0 4px 14px rgba(158, 59, 92, 0.06);
+      --shadow-md: 0 10px 28px rgba(158, 59, 92, 0.10);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #fbeff3 0%, var(--bg-page) 45%, #f9f2f4 100%);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .serif {
+      font-family: Georgia, "Times New Roman", Times, serif;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    /* Header */
+    header.hero {
+      background: linear-gradient(135deg, #fff6f8 0%, #f8e4eb 55%, #f2d5e0 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 36px 40px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 26px;
+    }
+
+    header.hero::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201, 104, 135, 0.18) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .badge.highlight {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    header.hero h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.65rem, 3vw, 2.35rem);
+      color: var(--primary-dark);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    header.hero p.subtitle {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      max-width: 780px;
+    }
+
+    /* Filter Bar */
+    .filter-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 26px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      align-items: end;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 7px;
+    }
+
+    .filter-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 0.94rem;
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .filter-control:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(158, 59, 92, 0.12);
+    }
+
+    .btn-clear {
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--primary);
+      background: transparent;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn-clear:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Quick Category Pills */
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(158, 59, 92, 0.22);
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 4px;
+      border-radius: 0 0 6px 6px;
+      background: linear-gradient(90deg, var(--primary), var(--accent-rose));
+    }
+
+    .kpi-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-value {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.15rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .kpi-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Main Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 920px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      margin-bottom: 20px;
+    }
+
+    .card-header h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.25rem;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .card-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Horizontal Bar Chart */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .bar-item {
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+    }
+
+    .bar-item:hover {
+      background: var(--bg-page);
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+
+    .bar-label {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .bar-source {
+      font-size: 0.76rem;
+      color: var(--text-light);
+      margin-left: 6px;
+    }
+
+    .bar-num {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--accent-rose) 100%);
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Donut & Legend */
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .donut-svg-box {
+      position: relative;
+      width: 210px;
+      height: 210px;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-center strong {
+      font-family: Georgia, serif;
+      font-size: 1.85rem;
+      color: var(--primary-dark);
+      line-height: 1;
+    }
+
+    .donut-center span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .legend-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .legend-item:hover {
+      border-color: var(--primary);
+      background: var(--bg-soft);
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Relational 3FN Explorer */
+    .schema-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-page);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-soft);
+      color: var(--primary-dark);
+    }
+
+    .tab-btn.active {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background: var(--bg-soft);
+      color: var(--primary-dark);
+    }
+
+    th {
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--bg-soft);
+      color: var(--text-main);
+    }
+
+    tbody tr {
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    tbody tr:hover {
+      background: #fdf4f7;
+    }
+
+    .tag-cat {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--bg-pill);
+      color: var(--primary-dark);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 31, 43, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      max-width: 560px;
+      width: 100%;
+      padding: 30px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 20px 50px rgba(58, 31, 43, 0.25);
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-close {
+      background: var(--bg-soft);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: var(--primary-dark);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .modal-box h3 {
+      font-family: Georgia, serif;
+      color: var(--primary-dark);
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    .modal-meta {
+      background: var(--bg-page);
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      display: grid;
+      gap: 6px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 36px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    footer .sources {
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    footer .disclaimer-en {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="badge-row">
+        <span class="badge highlight">✦ Modelo 3FN • 7 Tabelas Integradas</span>
+        <span class="badge">Base Normalizada Documental</span>
+        <span class="badge" id="activeCountBadge">18 Registros Ativos</span>
+      </div>
+      <h1>Panorama sobre Aborto no Brasil — Dashboard Relacional</h1>
+      <p class="subtitle">
+        Exploração interativa e multidimensional da base normalizada reunindo estatísticas populacionais, registros hospitalares (IBGE &amp; DATASUS), produção científica, teses e correntes teóricas.
+      </p>
+    </header>
+
+    <!-- Filters -->
+    <section class="filter-panel" aria-label="Filtros da Base Relacional">
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label for="catSelect">Eixo Temático (DIM_CATEGORIAS)</label>
+          <select id="catSelect" class="filter-control">
+            <option value="ALL">Todas as categorias (5)</option>
+            <option value="Estatísticas">Estatísticas &amp; Prevalência</option>
+            <option value="Artigos Científicos">Artigos Científicos</option>
+            <option value="Reportagens">Reportagens &amp; Políticas Públicas</option>
+            <option value="Teses e Dissertações">Teses e Dissertações</option>
+            <option value="Correntes Teóricas">Correntes Teóricas</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="sourceSelect">Fonte / Repositório (DIM_FONTES)</label>
+          <select id="sourceSelect" class="filter-control">
+            <option value="ALL">Todas as fontes (8)</option>
+            <option value="PNA (Anis/UnB)">PNA (Anis/UnB)</option>
+            <option value="IBGE (PNS/Censo)">IBGE (PNS/Censo)</option>
+            <option value="DATASUS (SIH)">DATASUS (SIH)</option>
+            <option value="DATASUS (SIM)">DATASUS (SIM)</option>
+            <option value="DATASUS (SINASC)">DATASUS (SINASC)</option>
+            <option value="SciELO">SciELO</option>
+            <option value="BDTD/IBICT">BDTD/IBICT</option>
+            <option value="Anis / Bioética">Anis / Bioética</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="searchInput">Busca por Palavra-Chave</label>
+          <input type="text" id="searchInput" class="filter-control" placeholder="Ex.: racial, SUS, PNA, saúde pública..." />
+        </div>
+
+        <div class="filter-group">
+          <button type="button" id="clearBtn" class="btn-clear">↺ Limpar Filtros</button>
+        </div>
+      </div>
+
+      <div class="quick-pills" id="quickPills">
+        <button class="pill-btn active" data-cat="ALL">Todos os Eixos</button>
+        <button class="pill-btn" data-cat="Estatísticas">Estatísticas</button>
+        <button class="pill-btn" data-cat="Artigos Científicos">Artigos Científicos</button>
+        <button class="pill-btn" data-cat="Reportagens">Reportagens</button>
+        <button class="pill-btn" data-cat="Teses e Dissertações">Teses e Dissertações</button>
+        <button class="pill-btn" data-cat="Correntes Teóricas">Correntes Teóricas</button>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Indicadores Principais">
+      <article class="kpi-card" onclick="openKpiModal('Prevalência até os 40 anos (PNA)', '14,3%', '1 em cada 7 mulheres urbanas brasileiras já realizou ao menos um aborto até os 40 anos, segundo a Pesquisa Nacional de Aborto (PNA / Anis / UnB).', 'PNA (Anis/UnB) • FATO_ESTATISTICAS')">
+        <div class="kpi-tag"><span>Prevalência até os 40 anos (PNA)</span><span>✦</span></div>
+        <div class="kpi-value">14,3%</div>
+        <p class="kpi-desc">1 em cada 7 mulheres urbanas já realizou aborto</p>
+      </article>
+
+      <article class="kpi-card" onclick="openKpiModal('Internações Anuais no SUS (SIH)', '~200 mil', 'Volume anual estimado de internações hospitalares por complicações relacionadas ao abortamento no Sistema Único de Saúde, com queda de 18% na última década.', 'DATASUS (SIH) • FATO_ESTATISTICAS')">
+        <div class="kpi-tag"><span>Internações Anuais no SUS (SIH)</span><span>✦</span></div>
+        <div class="kpi-value">~200 mil</div>
+        <p class="kpi-desc">Queda de 18% registrada na última década</p>
+      </article>
+
+      <article class="kpi-card" onclick="openKpiModal('Desigualdade Racial (PNA)', '+46%', 'Mulheres negras (pretas e pardas) apresentam probabilidade 46% maior de realizar aborto e maior vulnerabilidade a desfechos graves em comparação às mulheres brancas.', 'PNA (Anis/UnB) • FATO_ESTATISTICAS')">
+        <div class="kpi-tag"><span>Desigualdade Racial (PNA)</span><span>✦</span></div>
+        <div class="kpi-value">+46%</div>
+        <p class="kpi-desc">Maior probabilidade entre mulheres negras vs. brancas</p>
+      </article>
+
+      <article class="kpi-card" onclick="openKpiModal('Cobertura de Aborto Legal', '1,8%', 'Apenas 1,8% dos municípios brasileiros dispõem de serviços ativos e estruturados para atendimento nos casos previstos em lei, concentrados nas capitais.', 'DATASUS / Reportagens • FATO_ESTATISTICAS')">
+        <div class="kpi-tag"><span>Cobertura de Aborto Legal</span><span>✦</span></div>
+        <div class="kpi-value">1,8%</div>
+        <p class="kpi-desc">Dos municípios brasileiros possuem serviço ativo</p>
+      </article>
+    </section>
+
+    <!-- Visual Charts Section -->
+    <section class="charts-grid">
+      <!-- Proportional Indicators -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Indicadores Percentuais da Base (FATO_ESTATISTICAS)</h2>
+          <p>Comparação visual dos indicadores proporcionais conforme os filtros ativos (clique para detalhar)</p>
+        </div>
+        <div class="bar-list" id="barList"></div>
+      </div>
+
+      <!-- Distribution Donut -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Distribuição de Registros por Eixo Temático</h2>
+          <p>Volume consolidado de estatísticas, artigos, reportagens, teses e teorias</p>
+        </div>
+        <div class="donut-wrap">
+          <div class="donut-svg-box">
+            <svg id="donutSvg" viewBox="0 0 200 200" width="210" height="210"></svg>
+            <div class="donut-center">
+              <strong id="donutTotal">18</strong>
+              <span>Registros</span>
+            </div>
+          </div>
+          <div class="legend-grid" id="donutLegend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Relational 3FN Explorer -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Explorador Relacional da Base Normalizada (Modelo 3FN)</h2>
+        <p>Navegue pelos registros filtrados ou inspecione a arquitetura das 7 tabelas integradas</p>
+      </div>
+
+      <div class="schema-tabs" id="schemaTabs">
+        <button class="tab-btn active" data-view="registros">Visão Consolidada (Registros)</button>
+        <button class="tab-btn" data-view="esquema">Arquitetura 3FN (7 Tabelas)</button>
+      </div>
+
+      <div id="tableContainer"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <p class="sources">
+        Fontes integradas: PNA (Anis/UnB), IBGE (PNS/Censo), DATASUS (SIH/SIM/SINASC), SciELO e BDTD/IBICT.
+      </p>
+      <p>Este material tem caráter exclusivamente informativo e documental.</p>
+      <p class="disclaimer-en">
+        This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-top">
+        <span class="tag-cat" id="modalTag">Categoria</span>
+        <button class="modal-close" id="closeModalBtn" aria-label="Fechar">&times;</button>
+      </div>
+      <h3 id="modalTitle">Título do Registro</h3>
+      <p id="modalSummary">Descrição detalhada do registro.</p>
+      <div class="modal-meta" id="modalMeta"></div>
+    </div>
+  </div>
+
+  <script>
+    const RECORDS = [
+      {
+        id: "EST-01",
+        titulo: "Prevalência de aborto até os 40 anos em áreas urbanas",
+        categoria: "Estatísticas",
+        fonte: "PNA (Anis/UnB)",
+        ano: 2023,
+        percentual: 14.3,
+        valorTexto: "14,3%",
+        tabela: "FATO_ESTATISTICAS",
+        resumo: "Levantamento nacional com amostragem representativa indicando que 1 em cada 7 mulheres alfabetizadas nas áreas urbanas já interrompeu uma gravidez até os 40 anos."
+      },
+      {
+        id: "EST-02",
+        titulo: "Proporção de abortos realizados até os 19 anos",
+        categoria: "Estatísticas",
+        fonte: "PNA (Anis/UnB)",
+        ano: 2023,
+        percentual: 52.0,
+        valorTexto: "52,0%",
+        tabela: "FATO_ESTATISTICAS",
+        resumo: "Mais da metade das mulheres que relataram ter feito aborto realizou o primeiro procedimento ainda na adolescência ou juventude inicial (até 19 anos)."
+      },
+      {
+        id: "EST-03",
+        titulo: "Necessidade de internação hospitalar pós-aborto",
+        categoria: "Estatísticas",
+        fonte: "PNA (Anis/UnB)",
+        ano: 2023,
+        percentual: 43.0,
+        valorTexto: "43,0%",
+        tabela: "FATO_ESTATISTICAS",
+        resumo: "Percentual de mulheres que precisaram recorrer à rede hospitalar para finalizar o procedimento ou tratar intercorrências clínicas."
+      },
+      {
+        id: "EST-04",
+        titulo: "Diferencial racial de prevalência (mulheres negras vs. brancas)",
+        categoria: "Estatísticas",
+        fonte: "PNA (Anis/UnB)",
+        ano: 2023,
+        percentual: 46.0,
+        valorTexto: "+46,0%",
+        tabela: "FATO_ESTATISTICAS",
+        resumo: "Indicador de desigualdade estrutural evidenciando risco 46% superior entre mulheres negras em relação às brancas."
+      },
+      {
+        id: "EST-05",
+        titulo: "Municípios brasileiros com serviço ativo de aborto legal",
+        categoria: "Estatísticas",
+        fonte: "DATASUS (SIH)",
+        ano: 2024,
+        percentual: 1.8,
+        valorTexto: "1,8%",
+        tabela: "FATO_ESTATISTICAS",
+        resumo: "Menos de 2% dos municípios brasileiros contam com unidades habilitadas e em funcionamento efetivo para interrupção legal da gestação."
+      },
+      {
+        id: "EST-06",
+        titulo: "Redução nas internações por abortamento no SUS na última década",
+        categoria: "Estatísticas",
+        fonte: "DATASUS (SIH)",
+        ano: 2024,
+        percentual: 18.0,
+        valorTexto: "-18,0%",
+        tabela: "FATO_ESTATISTICAS",
+        resumo: "Série histórica do Sistema de Informações Hospitalares (SIH/SUS) apontando retração de 18% nas internações hospitalares ao longo de 10 anos."
+      },
+      {
+        id: "EST-07",
+        titulo: "Mortalidade materna associada a causas abortivas (SIM)",
+        categoria: "Estatísticas",
+        fonte: "DATASUS (SIM)",
+        ano: 2023,
+        percentual: 4.5,
+        valorTexto: "4,5% dos óbitos maternos",
+        tabela: "FATO_ESTATISTICAS",
+        resumo: "Participação das causas relacionadas ao aborto no total de óbitos maternos declarados no Sistema de Informações sobre Mortalidade."
+      },
+      {
+        id: "EST-08",
+        titulo: "Cobertura de pré-natal e planejamento reprodutivo (PNS)",
+        categoria: "Estatísticas",
+        fonte: "IBGE (PNS/Censo)",
+        ano: 2022,
+        percentual: 76.4,
+        valorTexto: "76,4%",
+        tabela: "FATO_ESTATISTICAS",
+        resumo: "Dados da Pesquisa Nacional de Saúde (IBGE) sobre acesso a métodos contraceptivos e acompanhamento reprodutivo na atenção primária."
+      },
+      {
+        id: "ART-01",
+        titulo: "Pesquisa Nacional de Aborto: metodologia e evolução temporal",
+        categoria: "Artigos Científicos",
+        fonte: "SciELO",
+        ano: 2023,
+        percentual: null,
+        valorTexto: "Artigo Revisado por Pares",
+        tabela: "FATO_PRODUCAO_CIENTIFICA",
+        resumo: "Análise comparativa das edições de 2010, 2016 e 2021 da PNA publicada na revista Ciência & Saúde Coletiva."
+      },
+      {
+        id: "ART-02",
+        titulo: "Desigualdades raciais e acesso ao cuidado pós-abortamento no SUS",
+        categoria: "Artigos Científicos",
+        fonte: "SciELO",
+        ano: 2022,
+        percentual: null,
+        valorTexto: "Cadernos de Saúde Pública",
+        tabela: "FATO_PRODUCAO_CIENTIFICA",
+        resumo: "Estudo epidemiológico multicêntrico sobre itinerários terapêuticos e barreiras institucionais enfrentadas por mulheres negras."
+      },
+      {
+        id: "ART-03",
+        titulo: "Indicadores de nascidos vivos e vulnerabilidade reprodutiva regional",
+        categoria: "Artigos Científicos",
+        fonte: "DATASUS (SINASC)",
+        ano: 2023,
+        percentual: null,
+        valorTexto: "Nota Técnica / Artigo",
+        tabela: "FATO_PRODUCAO_CIENTIFICA",
+        resumo: "Cruzamento entre registros do SINASC e SIH para mapear desigualdades regionais no Norte e Nordeste."
+      },
+      {
+        id: "REP-01",
+        titulo: "Vazios assistenciais: o mapa dos serviços de aborto previsto em lei",
+        categoria: "Reportagens",
+        fonte: "DATASUS (SIH)",
+        ano: 2024,
+        percentual: null,
+        valorTexto: "Especial Investigativo",
+        tabela: "FATO_MIDIA_POLITICAS",
+        resumo: "Levantamento jornalístico baseado em dados públicos mostrando que mulheres precisam viajar milhares de quilômetros para acessar atendimento legal."
+      },
+      {
+        id: "REP-02",
+        titulo: "Impacto da atenção básica na redução de internações por aborto inseguro",
+        categoria: "Reportagens",
+        fonte: "IBGE (PNS/Censo)",
+        ano: 2023,
+        percentual: null,
+        valorTexto: "Reportagem Analítica",
+        tabela: "FATO_MIDIA_POLITICAS",
+        resumo: "Análise sobre como políticas de planejamento familiar e distribuição de contraceptivos reduzem hospitalizações."
+      },
+      {
+        id: "TES-01",
+        titulo: "Itinerários reprodutivos, estigma e saúde coletiva no Brasil contemporâneo",
+        categoria: "Teses e Dissertações",
+        fonte: "BDTD/IBICT",
+        ano: 2023,
+        percentual: null,
+        valorTexto: "Tese de Doutorado (USP)",
+        tabela: "FATO_POS_GRADUACAO",
+        resumo: "Investigação sociológica e sanitária sobre redes de apoio, medicalização e barreiras simbólicas no sistema de saúde."
+      },
+      {
+        id: "TES-02",
+        titulo: "Análise espacial das internações por abortamento nos municípios brasileiros",
+        categoria: "Teses e Dissertações",
+        fonte: "BDTD/IBICT",
+        ano: 2022,
+        percentual: null,
+        valorTexto: "Dissertação de Mestrado (Fiocruz)",
+        tabela: "FATO_POS_GRADUACAO",
+        resumo: "Modelagem geoespacial utilizando microdados do DATASUS e indicadores sociodemográficos do Censo IBGE."
+      },
+      {
+        id: "TEO-01",
+        titulo: "Justiça Reprodutiva e Interseccionalidade",
+        categoria: "Correntes Teóricas",
+        fonte: "Anis / Bioética",
+        ano: 2021,
+        percentual: null,
+        valorTexto: "Referencial Teórico",
+        tabela: "DIM_CORRENTES_TEORICAS",
+        resumo: "Abordagem que articula direitos humanos, equidade racial, classe social e condições materiais para a autonomia reprodutiva."
+      },
+      {
+        id: "TEO-02",
+        titulo: "Saúde Coletiva e Redução de Danos em Saúde Reprodutiva",
+        categoria: "Correntes Teóricas",
+        fonte: "SciELO",
+        ano: 2020,
+        percentual: null,
+        valorTexto: "Referencial Epidemiológico",
+        tabela: "DIM_CORRENTES_TEORICAS",
+        resumo: "Perspectiva de saúde pública focada na prevenção da morbimortalidade materna e acolhimento humanizado."
+      },
+      {
+        id: "TEO-03",
+        titulo: "Bioética Feminista e Autonomia Corporal",
+        categoria: "Correntes Teóricas",
+        fonte: "Anis / Bioética",
+        ano: 2022,
+        percentual: null,
+        valorTexto: "Referencial Filosófico",
+        tabela: "DIM_CORRENTES_TEORICAS",
+        resumo: "Discussão ética centrada na autodeterminação das mulheres, dignidade e laicidade das políticas públicas."
+      }
+    ];
+
+    const SCHEMA_TABLES = [
+      {
+        tabela: "1. DIM_CATEGORIAS",
+        tipo: "Dimensão",
+        chave: "id_categoria (PK)",
+        descricao: "Classificação dos 5 eixos temáticos (Estatísticas, Artigos, Reportagens, Teses e Correntes Teóricas)."
+      },
+      {
+        tabela: "2. DIM_FONTES",
+        tipo: "Dimensão",
+        chave: "id_fonte (PK)",
+        descricao: "Catálogo normalizado dos 8 repositórios institucionais (PNA, IBGE, DATASUS SIH/SIM/SINASC, SciELO, BDTD, Anis)."
+      },
+      {
+        tabela: "3. DIM_TEMPO_REGIAO",
+        tipo: "Dimensão",
+        chave: "id_tempo_regiao (PK)",
+        descricao: "Granularidade temporal (ano de referência) e recorte geográfico (Brasil, Grandes Regiões, Urbano/Rural)."
+      },
+      {
+        tabela: "4. DIM_CORRENTES_TEORICAS",
+        tipo: "Dimensão",
+        chave: "id_teoria (PK)",
+        descricao: "Enquadramentos conceituais, bioéticos, jurídicos e de saúde coletiva associados aos documentos."
+      },
+      {
+        tabela: "5. FATO_ESTATISTICAS",
+        tipo: "Fato",
+        chave: "id_estatistica (PK) + FKs",
+        descricao: "Indicadores quantitativos, taxas percentuais, séries históricas do SUS e métricas de desigualdade."
+      },
+      {
+        tabela: "6. FATO_PRODUCAO_CIENTIFICA",
+        tipo: "Fato",
+        chave: "id_producao (PK) + FKs",
+        descricao: "Metadados normalizados de artigos revisados por pares, teses de doutorado e dissertações."
+      },
+      {
+        tabela: "7. FATO_MIDIA_POLITICAS",
+        tipo: "Fato",
+        chave: "id_registro_midia (PK) + FKs",
+        descricao: "Reportagens investigativas, notas técnicas e levantamentos sobre cobertura de serviços públicos."
+      }
+    ];
+
+    const CATEGORY_COLORS = {
+      "Estatísticas": "#9e3b5c",
+      "Artigos Científicos": "#6d3b66",
+      "Reportagens": "#d9829b",
+      "Teses e Dissertações": "#b86b77",
+      "Correntes Teóricas": "#9d7592"
+    };
+
+    let currentView = "registros";
+
+    const catSelect = document.getElementById("catSelect");
+    const sourceSelect = document.getElementById("sourceSelect");
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const quickPills = document.getElementById("quickPills");
+
+    function getFilteredRecords() {
+      const cat = catSelect.value;
+      const src = sourceSelect.value;
+      const term = searchInput.value.trim().toLowerCase();
+
+      return RECORDS.filter(item => {
+        const matchCat = cat === "ALL" || item.categoria === cat;
+        const matchSrc = src === "ALL" || item.fonte === src;
+        const matchTerm = !term ||
+          item.titulo.toLowerCase().includes(term) ||
+          item.resumo.toLowerCase().includes(term) ||
+          item.fonte.toLowerCase().includes(term) ||
+          item.categoria.toLowerCase().includes(term);
+        return matchCat && matchSrc && matchTerm;
+      });
+    }
+
+    function syncPills() {
+      const activeCat = catSelect.value;
+      document.querySelectorAll(".pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.cat === activeCat);
+      });
+    }
+
+    function renderBars(filtered) {
+      const barList = document.getElementById("barList");
+      let stats = filtered.filter(r => r.percentual !== null);
+      if (stats.length === 0) {
+        stats = RECORDS.filter(r => r.percentual !== null).slice(0, 5);
+      }
+
+      barList.innerHTML = stats.map(item => `
+        <div class="bar-item" onclick="openRecordModal('${item.id}')">
+          <div class="bar-meta">
+            <div>
+              <span class="bar-label">${item.titulo}</span>
+              <span class="bar-source">(${item.fonte})</span>
+            </div>
+            <span class="bar-num">${item.valorTexto}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${Math.min(item.percentual, 100)}%"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderDonut(filtered) {
+      const svg = document.getElementById("donutSvg");
+      const legend = document.getElementById("donutLegend");
+      const totalEl = document.getElementById("donutTotal");
+
+      const categories = Object.keys(CATEGORY_COLORS);
+      const counts = categories.map(cat => ({
+        name: cat,
+        count: filtered.filter(r => r.categoria === cat).length,
+        color: CATEGORY_COLORS[cat]
+      }));
+
+      const total = filtered.length;
+      totalEl.textContent = total;
+      document.getElementById("activeCountBadge").textContent = `${total} Registro${total === 1 ? "" : "s"} Ativo${total === 1 ? "" : "s"}`;
+
+      const cx = 100, cy = 100, r = 72;
+      const circumference = 2 * Math.PI * r;
+      let offset = 0;
+
+      if (total === 0) {
+        svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f4e1e6" stroke-width="24"></circle>`;
+      } else {
+        svg.innerHTML = counts.map(c => {
+          if (c.count === 0) return "";
+          const slice = (c.count / total) * circumference;
+          const circle = `
+            <circle cx="${cx}" cy="${cy}" r="${r}"
+              fill="none"
+              stroke="${c.color}"
+              stroke-width="24"
+              stroke-dasharray="${slice} ${circumference - slice}"
+              stroke-dashoffset="${-offset}"
+              transform="rotate(-90 ${cx} ${cy})"
+              style="transition: all 0.5s ease; cursor: pointer;"
+              onclick="selectCategory('${c.name}')"
+            />
+          `;
+          offset += slice;
+          return circle;
+        }).join("");
+      }
+
+      legend.innerHTML = counts.map(c => `
+        <div class="legend-item" onclick="selectCategory('${c.name}')">
+          <div class="legend-left">
+            <span class="dot" style="background:${c.color}"></span>
+            <span>${c.name}</span>
+          </div>
+          <strong>${c.count}</strong>
+        </div>
+      `).join("");
+    }
+
+    function renderTable(filtered) {
+      const container = document.getElementById("tableContainer");
+
+      if (currentView === "esquema") {
+        container.innerHTML = `
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tabela Normalizada</th>
+                  <th>Papel no Modelo</th>
+                  <th>Chave Primária / Estrangeira</th>
+                  <th>Descrição Estrutural</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${SCHEMA_TABLES.map(t => `
+                  <tr>
+                    <td><strong>${t.tabela}</strong></td>
+                    <td><span class="tag-cat">${t.tipo}</span></td>
+                    <td><code>${t.chave}</code></td>
+                    <td>${t.descricao}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p><strong>Nenhum registro encontrado para os filtros aplicados.</strong></p>
+            <p>Tente remover algum filtro ou buscar por outro termo.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Título / Indicador</th>
+                <th>Eixo Temático</th>
+                <th>Fonte</th>
+                <th>Valor / Tipo</th>
+                <th>Ano</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(item => `
+                <tr onclick="openRecordModal('${item.id}')">
+                  <td><strong>${item.id}</strong></td>
+                  <td>${item.titulo}</td>
+                  <td><span class="tag-cat">${item.categoria}</span></td>
+                  <td>${item.fonte}</td>
+                  <td><strong>${item.valorTexto}</strong></td>
+                  <td>${item.ano}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function updateDashboard() {
+      syncPills();
+      const filtered = getFilteredRecords();
+      renderBars(filtered);
+      renderDonut(filtered);
+      renderTable(filtered);
+    }
+
+    function selectCategory(cat) {
+      catSelect.value = catSelect.value === cat ? "ALL" : cat;
+      updateDashboard();
+    }
+
+    function openRecordModal(id) {
+      const item = RECORDS.find(r => r.id === id);
+      if (!item) return;
+      document.getElementById("modalTag").textContent = `${item.categoria} • ${item.tabela}`;
+      document.getElementById("modalTitle").textContent = item.titulo;
+      document.getElementById("modalSummary").textContent = item.resumo;
+      document.getElementById("modalMeta").innerHTML = `
+        <div><strong>Fonte / Repositório:</strong> ${item.fonte}</div>
+        <div><strong>Indicador / Classificação:</strong> ${item.valorTexto}</div>
+        <div><strong>Ano de Referência:</strong> ${item.ano}</div>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function openKpiModal(title, value, desc, meta) {
+      document.getElementById("modalTag").textContent = meta;
+      document.getElementById("modalTitle").textContent = `${title}: ${value}`;
+      document.getElementById("modalSummary").textContent = desc;
+      document.getElementById("modalMeta").innerHTML = `
+        <div><strong>Camada Analítica:</strong> Indicador Sintético Destacado</div>
+        <div><strong>Modelo Relacional:</strong> 3FN • Base Normalizada sobre Aborto no Brasil</div>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    // Event Listeners
+    catSelect.addEventListener("change", updateDashboard);
+    sourceSelect.addEventListener("change", updateDashboard);
+    searchInput.addEventListener("input", updateDashboard);
+
+    clearBtn.addEventListener("click", () => {
+      catSelect.value = "ALL";
+      sourceSelect.value = "ALL";
+      searchInput.value = "";
+      updateDashboard();
+    });
+
+    quickPills.addEventListener("click", e => {
+      if (e.target.classList.contains("pill-btn")) {
+        catSelect.value = e.target.dataset.cat;
+        updateDashboard();
+      }
+    });
+
+    document.getElementById("schemaTabs").addEventListener("click", e => {
+      if (e.target.classList.contains("tab-btn")) {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        e.target.classList.add("active");
+        currentView = e.target.dataset.view;
+        renderTable(getFilteredRecords());
+      }
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.remove("open");
+    });
+
+    document.getElementById("detailModal").addEventListener("click", e => {
+      if (e.target.id === "detailModal") {
+        document.getElementById("detailModal").classList.remove("open");
+      }
+    });
+
+    // Init
+    updateDashboard();
+  </script>
+</body>
+</html>
